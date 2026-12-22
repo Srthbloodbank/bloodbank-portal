@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ศูนย์รวมระบบงานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</title>
+  <script>
+    /* ============================================================
+       ตั้งค่า Supabase ตรงนี้ที่เดียว (ดูได้ที่ Supabase > Project Settings > API)
+       - SUPABASE_URL      : Project URL เช่น https://abcdefgh.supabase.co
+       - SUPABASE_ANON_KEY : anon public key (คีย์นี้เปิดเผยได้ ไม่ใช่ความลับ)
+       ห้ามใส่ service_role key เด็ดขาด
+       ============================================================ */
+    var SUPABASE_URL = 'https://ggetillzewdnzkreggii.supabase.co';
+    var SUPABASE_ANON_KEY = 'sb_publishable_8UihimAPVeJ1IZ9RfeOKCw_1wlTNF0h';
+
+    if (SUPABASE_URL) {
+      var pre = document.createElement('link');
+      pre.rel = 'preconnect';
+      pre.href = SUPABASE_URL;
+      pre.crossOrigin = '';
+      document.head.appendChild(pre);
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <style>
+    :root {
+      --navy-deep: #08224C;
+      --navy: #0F3472;
+      --navy-soft: #1D4E9E;
+      --yellow: #FFC928;
+      --yellow-deep: #E9AE00;
+      --red: #7E1A28;
+      --red-deep: #66121E;
+      --page: #E9F2FC;
+      --card: #FFFFFF;
+      --line: #D3E2F6;
+      --ink: #0B1E3F;
+      --ink-soft: #35507A;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans Thai Looped', 'Sarabun', 'Leelawadee UI', Tahoma, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--page);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* ---------- ส่วนหัว ---------- */
+    .masthead {
+      background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 55%, var(--navy-soft) 100%);
+      color: #FFFFFF;
+      border-bottom: 5px solid var(--yellow);
+      position: relative;
+      z-index: 5;
+    }
+
+    .masthead-clip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .drop {
+      position: absolute;
+      right: 6%;
+      top: -50px;
+      width: 300px;
+      height: 392px;
+      opacity: 0.10;
+    }
+
+    .masthead .wrap {
+      position: relative;
+      padding-top: 60px;
+      padding-bottom: 64px;
+    }
+
+    .hospital {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 500;
+      color: #D5E4FA;
+    }
+
+    .masthead h1 {
+      margin: 0;
+      padding-right: 64px;
+      font-size: 50px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    /* ให้ตัดบรรทัดระหว่างคำ ไม่ตัดกลางคำ */
+    .masthead h1 span { display: inline-block; }
+
+    .dept {
+      margin: 10px 0 0;
+      font-size: 19px;
+      color: #E4EEFC;
+    }
+
+    /* ปุ่มเมนู 3 ขีด */
+    .menu-btn {
+      position: absolute;
+      top: 22px;
+      right: 32px;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.10);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+    }
+    .menu-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .menu-btn svg { width: 24px; height: 24px; }
+
+    .menu {
+      position: absolute;
+      top: 76px;
+      right: 32px;
+      min-width: 230px;
+      padding: 8px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 36px -14px rgba(8, 34, 76, 0.5);
+    }
+    .menu[hidden] { display: none; }
+
+    .menu button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--navy-deep);
+      font-size: 16px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .menu button:hover { background: var(--page); }
+    .menu button svg { width: 20px; height: 20px; color: var(--navy-soft); }
+
+    /* ---------- แถบโหมดตั้งค่า ---------- */
+    .editbar {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: #FFF6D6;
+      border-bottom: 1px solid #F0D98A;
+    }
+    .editbar[hidden] { display: none; }
+
+    .editbar .wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    .editbar p {
+      flex: 1 1 200px;
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #5A4300;
+    }
+
+    /* ---------- ปุ่มทั่วไป ---------- */
+    .b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--navy-deep);
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b:hover { border-color: #A9C4EA; }
+    .b svg { width: 18px; height: 18px; }
+    .b.primary { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+    .b.primary:hover { background: var(--navy-deep); }
+    .b.danger { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+    .b.danger:hover { background: var(--red-deep); }
+    .b:disabled { opacity: 0.6; cursor: default; }
+
+    .ib {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--navy);
+      display: inline-grid;
+      place-items: center;
+    }
+    .ib:hover { border-color: #A9C4EA; background: var(--page); }
+    .ib svg { width: 20px; height: 20px; }
+    .ib.del { color: var(--red); }
+    .ib:disabled { opacity: 0.35; cursor: default; }
+
+    /* ---------- เนื้อหา ---------- */
+    main { flex: 1; padding: 44px 0 56px; }
+
+    .group + .group { margin-top: 40px; }
+
+    .group-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+
+    .group-head .gsep {
+      width: 1px;
+      height: 24px;
+      margin: 0 2px;
+      background: var(--line);
+    }
+
+    .group-head h2 {
+      flex: 1;
+      margin: 0;
+      padding-left: 14px;
+      border-left: 5px solid var(--yellow-deep);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--navy-deep);
+    }
+
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .list > li { display: grid; }
+
+    /* ---------- การ์ดระบบ ---------- */
+    .item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-rows: 1fr auto;
+      column-gap: 18px;
+      row-gap: 18px;
+      align-items: start;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow:
+        0 1px 2px rgba(15, 52, 114, 0.06),
+        0 14px 28px -14px rgba(15, 52, 114, 0.28);
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    a.item { cursor: pointer; }
+
+    a.item:hover {
+      transform: translateY(-2px);
+      border-color: #A9C4EA;
+      box-shadow:
+        0 1px 2px rgba(15, 52, 114, 0.06),
+        0 22px 34px -16px rgba(15, 52, 114, 0.38);
+    }
+
+    a.item:active { transform: translateY(0); }
+
+    a.item:focus-visible, .b:focus-visible, .ib:focus-visible, .menu-btn:focus-visible, .add:focus-visible {
+      outline: 3px solid var(--yellow-deep);
+      outline-offset: 3px;
+    }
+
+    .icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, var(--navy-soft) 0%, var(--navy) 60%, var(--navy-deep) 100%);
+      color: var(--yellow);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 14px -6px rgba(8, 34, 76, 0.55);
+    }
+
+    .icon svg { width: 28px; height: 28px; }
+
+    .text { min-width: 0; }
+
+    .name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--navy-deep);
+      overflow-wrap: anywhere;
+    }
+
+    .desc {
+      margin: 2px 0 0;
+      font-size: 16px;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .nolink {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 1px 10px;
+      border-radius: 999px;
+      background: #FFF1C2;
+      color: #6B5000;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .open {
+      grid-column: 1 / -1;
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px 10px 24px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.16s ease;
+    }
+
+    .open i {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--red);
+      display: grid;
+      place-items: center;
+    }
+
+    .open svg { width: 14px; height: 14px; }
+
+    a.item:hover .open { background: var(--red-deep); }
+
+    /* เครื่องมือบนการ์ดในโหมดตั้งค่า */
+    .tools {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .tools .spacer { flex: 1; }
+
+    .add {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 120px;
+      padding: 20px;
+      border-radius: 20px;
+      border: 2px dashed #A9C4EA;
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--navy);
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .add:hover { background: #FFFFFF; border-color: var(--navy-soft); }
+    .add svg { width: 22px; height: 22px; }
+
+    .empty {
+      padding: 40px 20px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      text-align: center;
+      color: var(--ink-soft);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 18px 0 26px;
+      font-size: 15px;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    footer p { margin: 0; }
+
+    footer .copy {
+      margin-top: 2px;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    /* ---------- หน้าต่างกรอกข้อมูล ---------- */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(8, 34, 76, 0.55);
+      overflow-y: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      margin: auto;
+      padding: 26px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      box-shadow: 0 30px 60px -20px rgba(8, 34, 76, 0.7);
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--navy-deep);
+    }
+
+    .modal .note { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+    .field { margin-top: 16px; }
+
+    .field label, .field .lbl {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy-deep);
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #B9CFEC;
+      background: #FFFFFF;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .field textarea { min-height: 84px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: 3px solid rgba(29, 78, 158, 0.3);
+      border-color: var(--navy-soft);
+    }
+
+    .field .hint { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+    .icon-pick {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .icon-pick button {
+      aspect-ratio: 1;
+      padding: 0;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--page);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+    }
+    .icon-pick button svg { width: 24px; height: 24px; }
+    .icon-pick button[aria-pressed="true"] {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--yellow);
+    }
+
+    .error {
+      margin: 14px 0 0;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #FBE9EB;
+      color: var(--red-deep);
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .error:empty { display: none; }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 30;
+      transform: translateX(-50%);
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: var(--navy-deep);
+      color: #FFFFFF;
+      font-size: 15px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ---------- แท็บเล็ตและมือถือ ---------- */
+    @media (max-width: 860px) {
+      .wrap { padding: 0 20px; }
+      .masthead .wrap { padding-top: 44px; padding-bottom: 48px; }
+      .masthead h1 { font-size: 40px; }
+      .hospital, .dept { font-size: 17px; }
+      .drop { right: -30px; top: -40px; width: 260px; height: 340px; }
+      .menu-btn { right: 20px; top: 18px; }
+      .menu { right: 20px; top: 70px; }
+      main { padding: 36px 0 48px; }
+      .list { grid-template-columns: 1fr; gap: 16px; }
+    }
+
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      .masthead .wrap { padding-top: 34px; padding-bottom: 36px; }
+      .masthead h1 { font-size: 30px; padding-right: 56px; }
+      .hospital, .dept { font-size: 16px; }
+      .drop { width: 190px; height: 250px; right: -50px; top: -20px; }
+      .menu-btn { width: 42px; height: 42px; top: 14px; }
+      .menu { top: 62px; }
+      main { padding: 28px 0 40px; }
+      .group + .group { margin-top: 32px; }
+      .group-head h2 { font-size: 20px; }
+      .group-head { flex-wrap: wrap; gap: 8px; }
+      .editing .group-head h2 { flex: 1 1 100%; }
+      .list { gap: 10px; }
+
+      /* การ์ดแบบกะทัดรัดบนมือถือ: ไอคอน ข้อความ และปุ่มลูกศร อยู่แถวเดียวกัน */
+      .item {
+        grid-template-columns: auto 1fr auto;
+        grid-template-rows: auto;
+        align-items: center;
+        padding: 14px 16px;
+        border-radius: 16px;
+        column-gap: 14px;
+        row-gap: 12px;
+      }
+      .icon { width: 44px; height: 44px; border-radius: 12px; }
+      .icon svg { width: 22px; height: 22px; }
+      .name { font-size: 17px; line-height: 1.4; }
+      .desc { font-size: 15px; line-height: 1.5; }
+      .open {
+        grid-column: auto;
+        justify-self: end;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        gap: 0;
+        font-size: 0;
+      }
+      .open i { width: auto; height: auto; background: transparent; color: #FFFFFF; }
+      .open svg { width: 18px; height: 18px; }
+      .tools { padding-top: 12px; }
+      .add { min-height: 60px; border-radius: 16px; }
+      .editbar p { flex: 1 1 100%; }
+      .editbar .b { flex: 1; }
+      .modal { padding: 22px; }
+      .actions .b { flex: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .item, .open, .toast { transition: none; }
+      a.item:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="masthead-clip">
+      <svg class="drop" viewBox="0 0 130 170" fill="none" aria-hidden="true">
+        <path d="M65 6 C65 6 12 70 12 108 a53 53 0 0 0 106 0 C118 70 65 6 65 6 Z" stroke="#FFFFFF" stroke-width="5"/>
+      </svg>
+    </div>
+    <div class="wrap">
+      <p class="hospital">โรงพยาบาลสุราษฎร์ธานี</p>
+      <h1><span>ศูนย์รวมระบบงาน</span><span>ธนาคารเลือด</span></h1>
+      <p class="dept">กลุ่มงานเทคนิคการแพทย์และพยาธิวิทยาคลินิก</p>
+
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="เมนู" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="menu" id="menu" hidden>
+        <button type="button" id="menuEdit"></button>
+        <button type="button" id="menuData"></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="editbar" id="editbar" hidden>
+    <div class="wrap">
+      <p>โหมดตั้งค่า เพิ่ม ลบ แก้ไขการ์ดได้</p>
+      <button class="b" type="button" id="addGroupBtn"></button>
+      <button class="b primary" type="button" id="doneBtn">เสร็จสิ้น</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="wrap" id="groups"></div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</p>
+      <p class="copy">&copy; Natthiwut Kulkham, MT</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    /* ============================================================
+       ไม่ต้องแก้โค้ดเพื่อเพิ่มการ์ดแล้ว
+       ใช้เมนู 3 ขีดมุมขวาบน > จัดการการ์ด
+       ============================================================ */
+
+    var ICONS = {
+      checklist: '<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 13 2 2 4-4.5"/>',
+      certificate: '<path d="M7 3h10a1 1 0 0 1 1 1v9.5"/><path d="M6 4v16a1 1 0 0 0 1 1h4"/><path d="M9.5 8h5M9.5 11.5h3"/><circle cx="16" cy="16.5" r="2.5"/><path d="m14.6 18.6-.6 3 2-1 2 1-.6-3"/>',
+      invoice: '<path d="M6 3h12v18l-3-1.8-3 1.8-3-1.8L6 21V3Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
+      drop: '<path d="M12 3s-6 7.2-6 11a6 6 0 0 0 12 0c0-3.8-6-11-6-11Z"/>',
+      calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+      chart: '<path d="M4 20h16"/><path d="M7 20v-6M12 20V6M17 20v-9"/>',
+      people: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.2a4.5 4.5 0 0 1 4.5 4.8"/>',
+      box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+      flask: '<path d="M10 3h4M10.5 3v6L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L13.5 9V3"/><path d="M8 15h8"/>',
+      folder: '<path d="M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Z"/>',
+      truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+      link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+    };
+
+    var UI = {
+      menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+      arrow: '<path d="m9 6 6 6-6 6"/>',
+      pencil: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
+      trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+      up: '<path d="m6 14 6-6 6 6"/>',
+      down: '<path d="m6 10 6 6 6-6"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      folder: '<path d="M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Z"/><path d="M12 11v5M9.5 13.5 12 16l2.5-2.5"/>',
+      cards: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 14v5M14 16.5h5"/>'
+    };
+
+    var state = { config: { groups: [] }, editing: false };
+    var toastTimer;
+
+    /* ---------- ตัวช่วย ---------- */
+
+    function svg(inner, strokeWidth) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (strokeWidth || 1.8) +
+        '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+    }
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function iconButton(className, iconName, label, onClick) {
+      var button = el('button', className);
+      button.type = 'button';
+      button.innerHTML = svg(UI[iconName], 2);
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function clone(value) { return JSON.parse(JSON.stringify(value)); }
+
+    function uid(prefix) {
+      return prefix + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    }
+
+    function isLink(url) { return /^https?:\/\//i.test(url || ''); }
+
+    function showToast(message) {
+      var toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2600);
+    }
+
+    function errorText(error) {
+      var message = (error && error.message) ? error.message : String(error || '');
+      return message.replace(/^(Exception|Error):\s*/, '') || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง';
+    }
+
+    /* ---------- เชื่อมต่อ Supabase ----------
+       ถ้ายังไม่ได้ใส่ SUPABASE_URL ด้านบน จะใช้ข้อมูลจำลอง
+       (ลองเพิ่ม ลบ แก้ไขได้ แต่ไม่ถูกบันทึกจริง) */
+
+    var hasServer = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+    var CACHE_KEY = 'bb-portal-config-v1';
+    var ICON_KEYS = ['checklist', 'certificate', 'invoice', 'drop', 'calendar', 'chart',
+                     'people', 'box', 'flask', 'folder', 'truck', 'link'];
+
+    function text(value, maxLength) {
+      return String(value == null ? '' : value).trim().slice(0, maxLength);
+    }
+
+    /* ตรวจและจัดรูปข้อมูลก่อนแสดงและก่อนบันทึก */
+    function cleanConfig(config) {
+      var groups = (config && Array.isArray(config.groups)) ? config.groups : [];
+      return {
+        groups: groups.slice(0, 20).map(function (group, gi) {
+          var items = Array.isArray(group.items) ? group.items : [];
+          return {
+            id: text(group.id, 40) || ('g' + gi),
+            heading: text(group.heading, 80) || 'หัวข้อ',
+            items: items.slice(0, 40).map(function (item, ii) {
+              var url = text(item.url, 500);
+              var icon = text(item.icon, 20);
+              return {
+                id: text(item.id, 40) || ('c' + gi + '_' + ii),
+                name: text(item.name, 120) || 'ระบบ',
+                desc: text(item.desc, 240),
+                url: /^https?:\/\//i.test(url) ? url : '',
+                icon: ICON_KEYS.indexOf(icon) > -1 ? icon : 'link'
+              };
+            })
+          };
+        })
+      };
+    }
+
+    function readCache() {
+      try { var raw = localStorage.getItem(CACHE_KEY); return raw ? cleanConfig(JSON.parse(raw)) : null; } catch (e) { return null; }
+    }
+
+    function writeCache(config) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(config)); } catch (e) {}
+    }
+
+    /* key แบบใหม่ (sb_publishable_...) ส่งแค่ apikey
+       key แบบเก่า (eyJ...) ส่งทั้ง apikey และ Authorization */
+    function supabaseHeaders() {
+      var headers = {
+        apikey: SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation'
+      };
+      if (SUPABASE_ANON_KEY.indexOf('eyJ') === 0) headers.Authorization = 'Bearer ' + SUPABASE_ANON_KEY;
+      return headers;
+    }
+
+    function supabase(method, body) {
+      return fetch(SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/portal_config?id=eq.1&select=data', {
+        method: method,
+        cache: 'no-store',
+        headers: supabaseHeaders(),
+        body: body ? JSON.stringify(body) : undefined
+      }).then(function (response) {
+        if (!response.ok) {
+          return response.text().then(function (detail) {
+            throw new Error('เชื่อมต่อ Supabase ไม่สำเร็จ (' + response.status + ') ' + detail.slice(0, 120));
+          });
+        }
+        return response.json();
+      }).then(function (rows) {
+        if (!rows || !rows.length) throw new Error('ไม่พบข้อมูลใน Supabase ตรวจว่ารันไฟล์ supabase.sql แล้ว');
+        return cleanConfig(rows[0].data);
+      });
+    }
+
+    var server = {
+      getPortalData: function () {
+        return supabase('GET').then(function (config) { return { config: config }; });
+      },
+      saveConfig: function (config) {
+        return supabase('PATCH', { data: cleanConfig(config) });
+      }
+    };
+
+    var mock = {
+      config: {
+        groups: [
+          { id: 'g1', heading: 'งานรับบริจาคโลหิต', items: [
+            { id: 'c1', name: 'Bloodbank Supply Check', desc: 'ตรวจเช็กและเตรียมของก่อนออกหน่วยรับบริจาคโลหิตเคลื่อนที่', url: '', icon: 'checklist' },
+            { id: 'c2', name: 'ระบบออกใบรับรองการบริจาคโลหิตทดแทน', desc: 'ออกใบรับรองให้ญาติผู้ป่วย และส่งไฟล์ผ่าน LINE', url: '', icon: 'certificate' }
+          ] },
+          { id: 'g2', heading: 'งานเอกสารและการเบิกจ่าย', items: [
+            { id: 'c3', name: 'ระบบสรุปใบแจ้งหนี้ผลิตภัณฑ์โลหิตและรายการตรวจ', desc: 'สแกนใบแจ้งหนี้จากศูนย์บริการโลหิตแห่งชาติ และจัดทำสรุปรายเดือน', url: '', icon: 'invoice' }
+          ] }
+        ]
+      },
+      getPortalData: function () { return { config: clone(mock.config) }; },
+      saveConfig: function (config) {
+        mock.config = clone(config);
+        return clone(config);
+      }
+    };
+
+    function api(name) {
+      var args = Array.prototype.slice.call(arguments, 1);
+      return new Promise(function (resolve, reject) {
+        if (hasServer) {
+          server[name].apply(null, args).then(resolve, reject);
+        } else {
+          try { resolve(mock[name].apply(null, args)); } catch (error) { reject(error); }
+        }
+      });
+    }
+
+    /* ---------- หน้าต่างกรอกข้อมูล ---------- */
+
+    function openForm(options) {
+      return new Promise(function (resolve) {
+        var backdrop = el('div', 'backdrop');
+        var form = el('form', 'modal');
+        form.noValidate = true;
+        form.appendChild(el('h3', '', options.title));
+        if (options.note) form.appendChild(el('p', 'note', options.note));
+
+        var getters = {};
+        var firstInput = null;
+
+        (options.fields || []).forEach(function (field) {
+          var wrap = el('div', 'field');
+          var id = 'f_' + field.key;
+
+          if (field.type === 'icons') {
+            wrap.appendChild(el('span', 'lbl', field.label));
+            var grid = el('div', 'icon-pick');
+            var chosen = field.value || 'link';
+            Object.keys(ICONS).forEach(function (key) {
+              var button = el('button');
+              button.type = 'button';
+              button.innerHTML = svg(ICONS[key]);
+              button.setAttribute('aria-label', 'ไอคอน ' + key);
+              button.setAttribute('aria-pressed', String(key === chosen));
+              button.addEventListener('click', function () {
+                chosen = key;
+                Array.prototype.forEach.call(grid.children, function (other) {
+                  other.setAttribute('aria-pressed', String(other === button));
+                });
+              });
+              grid.appendChild(button);
+            });
+            wrap.appendChild(grid);
+            getters[field.key] = function () { return chosen; };
+          } else {
+            var label = el('label', '', field.label);
+            label.htmlFor = id;
+            wrap.appendChild(label);
+
+            var input;
+            if (field.type === 'textarea') {
+              input = el('textarea');
+            } else if (field.type === 'select') {
+              input = el('select');
+              field.options.forEach(function (option) {
+                var node = el('option', '', option.label);
+                node.value = option.value;
+                input.appendChild(node);
+              });
+            } else {
+              input = el('input');
+              input.type = field.type || 'text';
+              if (field.type === 'url') {
+                input.inputMode = 'url';
+                input.autocapitalize = 'off';
+                input.spellcheck = false;
+              }
+            }
+            input.id = id;
+            if (field.placeholder) input.placeholder = field.placeholder;
+            if (field.maxLength) input.maxLength = field.maxLength;
+            input.value = field.value || '';
+            wrap.appendChild(input);
+            if (field.hint) wrap.appendChild(el('p', 'hint', field.hint));
+            getters[field.key] = function () { return input.value.trim(); };
+            if (!firstInput) firstInput = input;
+          }
+          form.appendChild(wrap);
+        });
+
+        var error = el('p', 'error');
+        error.setAttribute('role', 'alert');
+        form.appendChild(error);
+
+        var actions = el('div', 'actions');
+        var cancel = el('button', 'b', 'ยกเลิก');
+        cancel.type = 'button';
+        var submit = el('button', 'b ' + (options.danger ? 'danger' : 'primary'), options.submitLabel || 'บันทึก');
+        submit.type = 'submit';
+        actions.appendChild(cancel);
+        actions.appendChild(submit);
+        form.appendChild(actions);
+
+        function close(result) {
+          document.removeEventListener('keydown', onKey);
+          backdrop.remove();
+          resolve(result);
+        }
+
+        function onKey(event) { if (event.key === 'Escape') close(null); }
+
+        cancel.addEventListener('click', function () { close(null); });
+        backdrop.addEventListener('mousedown', function (event) {
+          if (event.target === backdrop) close(null);
+        });
+        document.addEventListener('keydown', onKey);
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var values = {};
+          Object.keys(getters).forEach(function (key) { values[key] = getters[key](); });
+
+          var problem = '';
+          (options.fields || []).some(function (field) {
+            if (field.required && !values[field.key]) {
+              problem = 'กรุณากรอก' + field.label;
+            } else if (field.validate) {
+              problem = field.validate(values[field.key], values) || '';
+            }
+            return !!problem;
+          });
+          if (problem) { error.textContent = problem; return; }
+
+          error.textContent = '';
+          submit.disabled = true;
+          Promise.resolve(options.onSubmit ? options.onSubmit(values) : null)
+            .then(function () { close(values); })
+            .catch(function (reason) {
+              submit.disabled = false;
+              error.textContent = errorText(reason);
+            });
+        });
+
+        backdrop.appendChild(form);
+        document.body.appendChild(backdrop);
+        (firstInput || submit).focus();
+      });
+    }
+
+    function enterSettings() {
+      state.editing = true;
+      render();
+    }
+
+    /* ---------- บันทึกการเปลี่ยนแปลง ---------- */
+
+    /* แสดงผลบนหน้าจอทันที แล้วค่อยบันทึกอยู่เบื้องหลังตามลำดับ
+       ถ้าบันทึกไม่สำเร็จ จะย้อนกลับเป็นข้อมูลล่าสุดที่บันทึกได้ */
+    var lastSaved = null;
+    var saveQueue = Promise.resolve();
+
+    function commit(nextConfig) {
+      state.config = nextConfig;
+      render();
+      saveQueue = saveQueue.then(function () {
+        return api('saveConfig', nextConfig);
+      }).then(function (saved) {
+        lastSaved = saved;
+        writeCache(saved);
+        showToast('บันทึกแล้ว');
+      }).catch(function (error) {
+        state.config = clone(lastSaved);
+        render();
+        showToast('บันทึกไม่สำเร็จ: ' + errorText(error));
+      });
+      return saveQueue;
+    }
+
+    function editGroup(groupId) {
+      var existing = state.config.groups.filter(function (g) { return g.id === groupId; })[0];
+      openForm({
+        title: existing ? 'แก้ชื่อหัวข้อ' : 'เพิ่มหัวข้อ',
+        fields: [{ key: 'heading', label: 'ชื่อหัวข้อ', required: true, maxLength: 80, value: existing ? existing.heading : '' }]
+      }).then(function (values) {
+        if (!values) return;
+        var next = clone(state.config);
+        if (existing) {
+          next.groups.forEach(function (g) { if (g.id === groupId) g.heading = values.heading; });
+        } else {
+          next.groups.push({ id: uid('g'), heading: values.heading, items: [] });
+        }
+        commit(next);
+      });
+    }
+
+    function deleteGroup(group) {
+      openForm({
+        title: 'ลบหัวข้อนี้',
+        note: group.items.length
+          ? '"' + group.heading + '" และการ์ดข้างใน ' + group.items.length + ' ใบจะถูกลบ'
+          : '"' + group.heading + '" จะถูกลบ',
+        submitLabel: 'ลบหัวข้อ',
+        danger: true
+      }).then(function (values) {
+        if (!values) return;
+        var next = clone(state.config);
+        next.groups = next.groups.filter(function (g) { return g.id !== group.id; });
+        commit(next);
+      });
+    }
+
+    function editCard(groupId, item) {
+      openForm({
+        title: item ? 'แก้ไขการ์ด' : 'เพิ่มการ์ด',
+        fields: [
+          { key: 'name', label: 'ชื่อระบบ', required: true, maxLength: 120, value: item ? item.name : '' },
+          { key: 'desc', label: 'คำอธิบายสั้น ๆ', type: 'textarea', maxLength: 240, value: item ? item.desc : '' },
+          {
+            key: 'url', label: 'ลิงก์', type: 'url', maxLength: 500, value: item ? item.url : '',
+            placeholder: 'https://script.google.com/macros/s/.../exec',
+            hint: 'วางลิงก์เว็บแอปที่ลงท้ายด้วย /exec ลิงก์จะไม่แสดงบนหน้าเว็บ',
+            validate: function (value) {
+              return (!value || isLink(value)) ? '' : 'ลิงก์ต้องขึ้นต้นด้วย https://';
+            }
+          },
+          {
+            key: 'groupId', label: 'อยู่ในหัวข้อ', type: 'select', value: groupId,
+            options: state.config.groups.map(function (g) { return { value: g.id, label: g.heading }; })
+          },
+          { key: 'icon', label: 'ไอคอน', type: 'icons', value: item ? item.icon : 'link' }
+        ]
+      }).then(function (values) {
+        if (!values) return;
+        var next = clone(state.config);
+        var card = {
+          id: item ? item.id : uid('c'),
+          name: values.name, desc: values.desc, url: values.url, icon: values.icon
+        };
+        var target = values.groupId || groupId;
+        next.groups.forEach(function (g) {
+          var index = -1;
+          g.items.forEach(function (c, i) { if (c.id === card.id) index = i; });
+          if (g.id === target) {
+            if (index > -1) g.items[index] = card; else g.items.push(card);
+          } else if (index > -1) {
+            g.items.splice(index, 1);
+          }
+        });
+        commit(next);
+      });
+    }
+
+    function deleteCard(groupId, item) {
+      openForm({
+        title: 'ลบการ์ดนี้',
+        note: '"' + item.name + '" จะถูกลบออกจากหน้ารวม ตัวระบบเองไม่ถูกลบ',
+        submitLabel: 'ลบการ์ด',
+        danger: true
+      }).then(function (values) {
+        if (!values) return;
+        var next = clone(state.config);
+        next.groups.forEach(function (g) {
+          if (g.id === groupId) g.items = g.items.filter(function (c) { return c.id !== item.id; });
+        });
+        commit(next);
+      });
+    }
+
+    function moveCard(groupId, index, step) {
+      var next = clone(state.config);
+      next.groups.forEach(function (g) {
+        if (g.id !== groupId) return;
+        var to = index + step;
+        if (to < 0 || to >= g.items.length) return;
+        var moved = g.items.splice(index, 1)[0];
+        g.items.splice(to, 0, moved);
+      });
+      commit(next);
+    }
+
+    /* สำรองข้อมูล: คัดลอกข้อความในช่องเก็บไว้
+       นำเข้า: วางข้อความสำรอง หรือข้อความจากระบบเดิม (Apps Script) แล้วกดบันทึก */
+    function dataTools() {
+      openForm({
+        title: 'สำรอง / นำเข้าข้อมูล',
+        note: 'สำรอง: คัดลอกข้อความทั้งหมดในช่องเก็บไว้ นำเข้า: ลบของเดิมในช่อง วางข้อความที่สำรองไว้ แล้วกดบันทึก การ์ดทั้งหมดจะถูกแทนที่',
+        submitLabel: 'บันทึกข้อมูลนี้',
+        fields: [{
+          key: 'json', label: 'ข้อมูลการ์ดทั้งหมด', type: 'textarea', required: true,
+          value: JSON.stringify(state.config),
+          validate: function (value) {
+            try {
+              var parsed = JSON.parse(value);
+              return (parsed && Array.isArray(parsed.groups)) ? '' : 'ข้อความนี้ไม่ใช่ข้อมูลการ์ด';
+            } catch (e) {
+              return 'ข้อความไม่ครบหรือผิดรูปแบบ ลองคัดลอกใหม่ทั้งหมด';
+            }
+          }
+        }]
+      }).then(function (values) {
+        if (!values) return;
+        var next = cleanConfig(JSON.parse(values.json));
+        if (JSON.stringify(next) === JSON.stringify(state.config)) { showToast('ข้อมูลเหมือนเดิม'); return; }
+        commit(next);
+      });
+    }
+
+    /* เลื่อนทั้งหัวข้อ การ์ดข้างในย้ายตามไปด้วย */
+    function moveGroup(index, step) {
+      var next = clone(state.config);
+      var to = index + step;
+      if (to < 0 || to >= next.groups.length) return;
+      var moved = next.groups.splice(index, 1)[0];
+      next.groups.splice(to, 0, moved);
+      commit(next);
+    }
+
+    /* ---------- วาดหน้า ---------- */
+
+    function buildCard(group, item, index) {
+      var linked = isLink(item.url);
+      var box = el(state.editing ? 'div' : 'a', 'item');
+
+      if (!state.editing) {
+        box.href = linked ? item.url : '#';
+        box.target = '_top';
+        if (!linked) {
+          box.addEventListener('click', function (event) {
+            event.preventDefault();
+            showToast('ระบบนี้ยังไม่ได้ใส่ลิงก์');
+          });
+        }
+      }
+
+      var icon = el('span', 'icon');
+      icon.innerHTML = svg(ICONS[item.icon] || ICONS.link);
+
+      var text = el('div', 'text');
+      text.appendChild(el('p', 'name', item.name));
+      if (item.desc) text.appendChild(el('p', 'desc', item.desc));
+      if (state.editing && !linked) text.appendChild(el('span', 'nolink', 'ยังไม่ได้ใส่ลิงก์'));
+
+      box.appendChild(icon);
+      box.appendChild(text);
+
+      if (state.editing) {
+        var tools = el('div', 'tools');
+        var up = iconButton('ib', 'up', 'เลื่อนขึ้น', function () { moveCard(group.id, index, -1); });
+        var down = iconButton('ib', 'down', 'เลื่อนลง', function () { moveCard(group.id, index, 1); });
+        up.disabled = index === 0;
+        down.disabled = index === group.items.length - 1;
+        var edit = el('button', 'b', 'แก้ไข');
+        edit.type = 'button';
+        edit.insertAdjacentHTML('afterbegin', svg(UI.pencil, 2));
+        edit.addEventListener('click', function () { editCard(group.id, item); });
+        tools.appendChild(up);
+        tools.appendChild(down);
+        tools.appendChild(el('span', 'spacer'));
+        tools.appendChild(edit);
+        tools.appendChild(iconButton('ib del', 'trash', 'ลบการ์ด', function () { deleteCard(group.id, item); }));
+        box.appendChild(tools);
+      } else {
+        var open = el('span', 'open', 'เปิดระบบ');
+        var arrow = el('i');
+        arrow.innerHTML = svg(UI.arrow, 2.8);
+        open.appendChild(arrow);
+        box.appendChild(open);
+      }
+
+      var li = el('li');
+      li.appendChild(box);
+      return li;
+    }
+
+    function render() {
+      document.getElementById('editbar').hidden = !state.editing;
+      document.body.classList.toggle('editing', state.editing);
+
+      var root = document.getElementById('groups');
+      root.textContent = '';
+      var groups = state.config.groups || [];
+
+      if (!groups.length) {
+        root.appendChild(el('div', 'empty', state.editing
+          ? 'ยังไม่มีหัวข้อ กด "เพิ่มหัวข้อ" ด้านบนเพื่อเริ่ม'
+          : 'ยังไม่มีระบบในหน้านี้ เปิดเมนูมุมขวาบนเพื่อเพิ่มการ์ด'));
+        return;
+      }
+
+      groups.forEach(function (group, groupIndex) {
+        if (!state.editing && !group.items.length) return;
+
+        var section = el('section', 'group');
+        var head = el('div', 'group-head');
+        head.appendChild(el('h2', '', group.heading));
+        if (state.editing) {
+          var gUp = iconButton('ib', 'up', 'เลื่อนหัวข้อขึ้น', function () { moveGroup(groupIndex, -1); });
+          var gDown = iconButton('ib', 'down', 'เลื่อนหัวข้อลง', function () { moveGroup(groupIndex, 1); });
+          gUp.disabled = groupIndex === 0;
+          gDown.disabled = groupIndex === groups.length - 1;
+          head.appendChild(gUp);
+          head.appendChild(gDown);
+          head.appendChild(el('span', 'gsep'));
+          head.appendChild(iconButton('ib', 'pencil', 'แก้ชื่อหัวข้อ', function () { editGroup(group.id); }));
+          head.appendChild(iconButton('ib del', 'trash', 'ลบหัวข้อ', function () { deleteGroup(group); }));
+        }
+        section.appendChild(head);
+
+        var list = el('ul', 'list');
+        group.items.forEach(function (item, index) { list.appendChild(buildCard(group, item, index)); });
+
+        if (state.editing) {
+          var add = el('button', 'add', 'เพิ่มการ์ด');
+          add.type = 'button';
+          add.insertAdjacentHTML('afterbegin', svg(UI.plus, 2.2));
+          add.addEventListener('click', function () { editCard(group.id, null); });
+          var li = el('li');
+          li.appendChild(add);
+          list.appendChild(li);
+        }
+
+        section.appendChild(list);
+        root.appendChild(section);
+      });
+    }
+
+    /* ---------- เมนูและเริ่มต้น ---------- */
+
+    (function init() {
+      var menuBtn = document.getElementById('menuBtn');
+      var menu = document.getElementById('menu');
+      var menuEdit = document.getElementById('menuEdit');
+      var addGroupBtn = document.getElementById('addGroupBtn');
+
+      menuBtn.innerHTML = svg(UI.menu, 2.2);
+      menuEdit.innerHTML = svg(UI.cards, 1.8) + '<span>จัดการการ์ด</span>';
+      var menuData = document.getElementById('menuData');
+      menuData.innerHTML = svg(UI.folder, 1.8) + '<span>สำรอง / นำเข้าข้อมูล</span>';
+      menuData.addEventListener('click', function () { setMenu(false); dataTools(); });
+      addGroupBtn.innerHTML = svg(UI.plus, 2.2) + '<span>เพิ่มหัวข้อ</span>';
+
+      function setMenu(open) {
+        menu.hidden = !open;
+        menuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      menuBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setMenu(menu.hidden);
+      });
+      document.addEventListener('click', function (event) {
+        if (!menu.contains(event.target)) setMenu(false);
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') setMenu(false);
+      });
+
+      menuEdit.addEventListener('click', function () { setMenu(false); enterSettings(); });
+      addGroupBtn.addEventListener('click', function () { editGroup(null); });
+      document.getElementById('doneBtn').addEventListener('click', function () {
+        state.editing = false;
+        render();
+      });
+
+      function start(config) {
+        state.config = config;
+        lastSaved = clone(config);
+        if (!state.editing) render();
+      }
+
+      /* เปิดครั้งถัดไปแสดงการ์ดจากเครื่องทันที แล้วค่อยอัปเดตจาก Supabase เบื้องหลัง */
+      var cached = readCache();
+      if (cached) {
+        start(cached);
+      } else {
+        document.getElementById('groups').appendChild(el('div', 'empty', 'กำลังโหลดรายการระบบ'));
+      }
+
+      api('getPortalData').then(function (data) {
+        var fresh = cleanConfig(data.config);
+        writeCache(fresh);
+        if (!cached || JSON.stringify(fresh) !== JSON.stringify(cached)) start(fresh);
+      }).catch(function (error) {
+        if (!cached) {
+          var root = document.getElementById('groups');
+          root.textContent = '';
+          root.appendChild(el('div', 'empty', 'โหลดรายการระบบไม่สำเร็จ ลองเปิดหน้านี้ใหม่อีกครั้ง'));
+        }
+        showToast(errorText(error));
+      });
+    })();
+  </script>
+</body>
+</html>
